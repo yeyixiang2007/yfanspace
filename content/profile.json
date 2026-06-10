@@ -1,0 +1,31 @@
+{
+  "name": "叶以翔",
+  "role": "全栈开发",
+  "university": "四川大学",
+  "major": "计算机科学与技术",
+  "bio": "四川大学计算机科学与技术专业学生，热爱全栈开发、游戏开发与图形学。探索 WebGL、Shader、引擎架构等交互式技术，同时拥抱 Vibe Coding — 用 AI 加速创意落地。",
+  "avatarLetter": "叶",
+  "focusAreas": [
+    { "label": "全栈开发", "icon": "code-2" },
+    { "label": "游戏开发", "icon": "gamepad-2" },
+    { "label": "图形学", "icon": "palette" },
+    { "label": "Vibe Coding", "icon": "sparkles" }
+  ],
+  "tools": [
+    { "name": "TypeScript", "color": "amber" },
+    { "name": "React / Next.js", "color": "cyan" },
+    { "name": "Godot", "color": "blue" },
+    { "name": "Unity", "color": "gray" },
+    { "name": "Three.js", "color": "emerald" },
+    { "name": "GLSL", "color": "purple" },
+    { "name": "Rust", "color": "orange" }
+  ],
+  "socialLinks": {
+    "github": "https://github.com/yeyixiang2007",
+    "email": "hi@yfanspace.com"
+  },
+  "heatmap": {
+    "mode": "random",
+    "intensity": 0.5
+  }
+}

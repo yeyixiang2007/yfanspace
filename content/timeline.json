@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1",
+    "date": "2024-09",
+    "title": "进入四川大学",
+    "description": "计算机科学与技术专业，开始系统学习计算机基础知识",
+    "icon": "graduation-cap",
+    "category": "education"
+  },
+  {
+    "id": "2",
+    "date": "2024-11",
+    "title": "首个 Godot 游戏项目",
+    "description": "使用 Godot 引擎开发了第一款完整的游戏作品",
+    "icon": "gamepad-2",
+    "category": "project"
+  },
+  {
+    "id": "3",
+    "date": "2025-03",
+    "title": "深入 WebGL 与 Shader",
+    "description": "开始探索图形学领域，学习 Three.js 和 GLSL 着色器编程",
+    "icon": "palette",
+    "category": "project"
+  }
+]

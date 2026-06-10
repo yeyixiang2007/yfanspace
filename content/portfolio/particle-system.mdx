@@ -1,0 +1,58 @@
+---
+title: "GPU 粒子系统"
+description: "基于 Three.js 的高性能 GPU 粒子系统，支持百万级粒子实时渲染。"
+tags: ["Three.js", "WebGL", "粒子系统", "GPU"]
+category: "tech-art"
+engine: "web"
+links:
+  github: "https://github.com/yeyixiang2007/gpu-particles"
+featured: false
+status: "completed"
+date: "2026-06-03"
+---
+
+## 项目简介
+
+一个基于 Three.js 的 GPU 加速粒子系统，利用 Transform Feedback 实现百万级粒子的实时渲染。
+
+## 技术实现
+
+- 使用 InstancedBufferGeometry 批量渲染
+- Transform Feedback 在 GPU 端更新粒子位置
+- 自定义 Shader 处理粒子行为和视觉效果
+- 支持鼠标交互（引力/斥力场）
+
+## 性能数据
+
+| 粒子数量 | 帧率 |
+|----------|------|
+| 10,000 | 60 FPS |
+| 100,000 | 60 FPS |
+| 1,000,000 | 45 FPS |
+
+## 核心 Shader
+
+```glsl
+// 粒子更新的顶点着色器
+uniform float u_time;
+uniform float u_delta;
+uniform vec3 u_mouse;
+
+void main() {
+  vec3 pos = position;
+  vec3 vel = velocity;
+
+  // 重力
+  vel.y -= 9.8 * u_delta;
+
+  // 鼠标交互
+  vec3 toMouse = u_mouse - pos;
+  float dist = length(toMouse);
+  vel += normalize(toMouse) * 10.0 / (dist * dist + 1.0);
+
+  pos += vel * u_delta;
+
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+  gl_PointSize = 2.0;
+}
+```

@@ -1,0 +1,55 @@
+{
+  "name": "yfanspace",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "run-p dev:velite dev:next",
+    "dev:velite": "velite --watch",
+    "dev:next": "next dev --webpack",
+    "build": "run-s build:velite build:index build:next",
+    "build:velite": "velite",
+    "build:index": "node scripts/generate-metadata.mjs",
+    "build:next": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\""
+  },
+  "dependencies": {
+    "@shikijs/rehype": "^4.2.0",
+    "feed": "^5.2.1",
+    "framer-motion": "^12.40.0",
+    "gsap": "^3.15.0",
+    "katex": "^0.17.0",
+    "lucide-react": "^1.17.0",
+    "next": "16.2.7",
+    "next-themes": "^0.4.6",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "rehype-katex": "^7.0.1",
+    "rehype-slug": "^6.0.0",
+    "remark-math": "^6.0.0",
+    "shiki": "^4.2.0",
+    "velite": "^0.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.7",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.6",
+    "npm-run-all2": "^9.0.1",
+    "prettier": "^3.8.4",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

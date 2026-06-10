@@ -1,0 +1,13 @@
+node_modules
+.next
+.velite
+.git
+.github
+.vscode
+*.md
+docs
+nginx
+certbot
+scripts
+.env*
+.DS_Store

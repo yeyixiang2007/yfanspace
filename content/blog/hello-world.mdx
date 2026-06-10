@@ -1,0 +1,119 @@
+---
+title: "Hello World"
+date: "2026-06-09"
+description: "这是我的第一篇博客文章，用于测试 Velite 内容管理系统。"
+tags: ["博客", "技术"]
+draft: false
+---
+
+## 你好，世界
+
+欢迎来到我的个人博客！这是使用 **Velite** + **Next.js** 构建的第一篇文章。
+
+<Callout type="info">
+  这是一个使用自定义 MDX 组件的示例站点。你可以在文章中使用提示框、图片放大等功能。
+</Callout>
+
+### 代码高亮测试
+
+下面是一段 TypeScript 代码：
+
+```typescript
+interface User {
+  name: string;
+  age: number;
+}
+
+function greet(user: User): string {
+  return `你好，${user.name}！你今年 ${user.age} 岁了。`;
+}
+
+const user: User = { name: "yfanspace", age: 18 };
+console.log(greet(user));
+```
+
+再来看看 Python：
+
+```python
+def fibonacci(n: int) -> list[int]:
+    """生成斐波那契数列"""
+    if n <= 0:
+        return []
+    fib = [0, 1]
+    for _ in range(2, n):
+        fib.append(fib[-1] + fib[-2])
+    return fib[:n]
+
+print(fibonacci(10))
+```
+
+### 列表测试
+
+- 第一项
+- 第二项
+  - 子项 A
+  - 子项 B
+- 第三项
+
+### 引用测试
+
+> 生活就像一盒巧克力，你永远不知道下一颗是什么味道。
+>
+> — 《阿甘正传》
+
+### 提示框测试
+
+<Callout type="info" title="小贴士">
+  你可以在 MDX 中直接使用 `<Callout>` 组件，支持 `info`、`warning`、`error` 三种类型。
+</Callout>
+
+<Callout type="warning">
+  注意：自定义组件需要在 MDX 文件中直接使用 JSX 语法。
+</Callout>
+
+<Callout type="error" title="危险操作">
+  删除的内容无法恢复，请谨慎操作！
+</Callout>
+
+### 链接测试
+
+访问 [GitHub](https://github.com) 了解更多开源项目。
+
+### 图片放大测试
+
+点击下方图片可放大查看（按 Esc 或点击背景关闭）：
+
+![Next.js Logo](/next.svg)
+
+### 数学公式测试
+
+行内公式：$E = mc^2$
+
+块级公式：
+
+$$
+\int_{-\infty}^{\infty} e^{-x^2} \, dx = \sqrt{\pi}
+$$
+
+矩阵：
+
+$$
+\begin{pmatrix}
+a & b \\
+c & d
+\end{pmatrix}
+\cdot
+\begin{pmatrix}
+x \\
+y
+\end{pmatrix}
+=
+\begin{pmatrix}
+ax + by \\
+cx + dy
+\end{pmatrix}
+$$
+
+---
+
+这只是开始，后续会有更多精彩内容！

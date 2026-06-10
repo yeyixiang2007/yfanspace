@@ -1,0 +1,48 @@
+---
+title: "Space Shooter"
+description: "一款太空射击游戏，使用 Unity 引擎开发，包含程序化生成的关卡和粒子特效。"
+tags: ["Unity", "太空", "射击", "程序化生成"]
+category: "game"
+engine: "unity"
+links:
+  github: "https://github.com/yeyixiang2007/space-shooter"
+  download: "https://example.com/space-shooter-download"
+  bilibili: "https://www.bilibili.com/video/BV1example2"
+featured: false
+status: "completed"
+date: "2026-05-20"
+---
+
+## 项目简介
+
+Space Shooter 是一款经典太空射击游戏，使用 Unity 引擎开发，包含程序化生成的关卡系统和华丽的粒子特效。
+
+## 核心系统
+
+### 程序化关卡生成
+
+使用波次系统（Wave System）动态生成敌人：
+
+```csharp
+[System.Serializable]
+public class Wave
+{
+    public GameObject[] enemyPrefabs;
+    public int[] counts;
+    public float spawnInterval;
+    public float difficulty;
+}
+```
+
+### 粒子特效系统
+
+- 引擎尾焰（Trail Renderer + Particle System）
+- 爆炸效果（多层粒子叠加）
+- 激光光束（Line Renderer + Glow）
+
+## 开发工具
+
+- Unity 2022 LTS
+- C# 脚本
+- Shader Graph — 视觉效果
+- Cinemachine — 摄像机系统

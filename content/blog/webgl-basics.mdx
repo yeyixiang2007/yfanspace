@@ -1,0 +1,87 @@
+---
+title: "WebGL 入门：从零开始的 3D 渲染"
+date: "2026-06-08"
+description: "深入理解 WebGL 的核心概念，从顶点着色器到片段着色器，手把手带你搭建第一个 3D 场景。"
+tags: ["WebGL", "图形学", "教程"]
+draft: false
+---
+
+## 什么是 WebGL？
+
+WebGL（Web Graphics Library）是一种 JavaScript API，用于在任何兼容的 Web 浏览器中渲染交互式 3D 和 2D 图形，无需使用插件。
+
+## 核心概念
+
+### 着色器（Shader）
+
+着色器是运行在 GPU 上的小程序。WebGL 需要两种着色器：
+
+**顶点着色器** — 处理每个顶点的位置：
+
+```glsl
+attribute vec4 a_position;
+uniform mat4 u_matrix;
+
+void main() {
+  gl_Position = u_matrix * a_position;
+}
+```
+
+**片段着色器** — 处理每个像素的颜色：
+
+```glsl
+precision mediump float;
+uniform vec4 u_color;
+
+void main() {
+  gl_FragColor = u_color;
+}
+```
+
+### 渲染管线
+
+WebGL 的渲染管线可以简化为以下步骤：
+
+1. 顶点数据传入
+2. 顶点着色器处理
+3. 图元装配
+4. 光栅化
+5. 片段着色器处理
+6. 帧缓冲输出
+
+## 数学基础
+
+渲染 3D 图形需要理解矩阵变换。最常用的是投影矩阵（Projection Matrix），它将 3D 坐标转换为 2D 屏幕坐标。
+
+关键参数包括：
+- **宽高比（Aspect Ratio）** — 画布宽度 / 高度
+- **视场角（FOV）** — 可以看到的范围
+- **近/远裁剪面（Near/Far）** — 可见深度范围
+
+理解线性代数（矩阵乘法、向量运算）是 3D 图形编程的基础。
+
+## 代码示例
+
+下面是一个简单的 WebGL 初始化代码：
+
+```typescript
+function initWebGL(canvas: HTMLCanvasElement): WebGLRenderingContext | null {
+  const gl = canvas.getContext("webgl");
+  if (!gl) {
+    console.error("WebGL 不支持");
+    return null;
+  }
+
+  gl.clearColor(0.0, 0.0, 0.0, 1.0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+
+  return gl;
+}
+```
+
+## 总结
+
+WebGL 是一个强大的图形 API，虽然底层，但理解它对于做技术美术和游戏开发非常有帮助。
+
+> 推荐阅读：[WebGL Fundamentals](https://webglfundamentals.org/) — 最好的 WebGL 入门教程之一。

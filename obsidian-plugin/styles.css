@@ -1,0 +1,29 @@
+/* YFanspace Sync Plugin Styles */
+
+.yfanspace-sync-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.yfanspace-sync-status .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.yfanspace-sync-status .dot.connected {
+  background-color: var(--color-green);
+}
+
+.yfanspace-sync-status .dot.disconnected {
+  background-color: var(--color-red);
+}
+
+.yfanspace-sync-setting-heading {
+  font-weight: 600;
+  margin-top: 24px;
+  margin-bottom: 8px;
+}

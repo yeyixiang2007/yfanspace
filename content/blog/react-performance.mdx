@@ -1,0 +1,94 @@
+---
+title: "React 性能优化实战"
+date: "2026-06-07"
+description: "总结 React 应用中常见的性能瓶颈和优化策略，包括 memo、useMemo、useCallback 和虚拟列表。"
+tags: ["React", "性能优化", "前端"]
+draft: false
+---
+
+## 为什么要优化性能？
+
+性能直接影响用户体验。研究表明，页面加载时间每增加 1 秒，转化率下降 7%。
+
+## 常见瓶颈
+
+### 1. 不必要的重渲染
+
+这是 React 应用中最常见的性能问题：
+
+```tsx
+// ❌ 每次父组件渲染，子组件都会重新渲染
+function Parent() {
+  const [count, setCount] = useState(0);
+  return <ExpensiveChild onClick={() => setCount(c => c + 1)} />;
+}
+
+// ✅ 使用 memo + useCallback 避免不必要的重渲染
+const ExpensiveChild = memo(function ExpensiveChild({ onClick }: { onClick: () => void }) {
+  // 只有 onClick 引用变化时才会重渲染
+  return <button onClick={onClick}>Click</button>;
+});
+```
+
+### 2. 昂贵的计算
+
+```tsx
+function DataList({ data }: { data: number[] }) {
+  // ❌ 每次渲染都重新排序
+  // const sorted = [...data].sort((a, b) => a - b);
+
+  // ✅ 只在 data 变化时重新排序
+  const sorted = useMemo(() => [...data].sort((a, b) => a - b), [data]);
+
+  return <ul>{sorted.map(item => <li key={item}>{item}</li>)}</ul>;
+}
+```
+
+### 3. 大列表渲染
+
+当列表有上千项时，需要使用虚拟列表：
+
+```typescript
+// 使用 react-window 实现虚拟列表
+import { FixedSizeList } from "react-window";
+
+function VirtualList({ items }: { items: string[] }) {
+  return (
+    <FixedSizeList
+      height={400}
+      width="100%"
+      itemCount={items.length}
+      itemSize={35}
+    >
+      {({ index, style }) => (
+        <div style={style}>{items[index]}</div>
+      )}
+    </FixedSizeList>
+  );
+}
+```
+
+## 优化清单
+
+| 场景 | 方案 | 优先级 |
+|------|------|--------|
+| 子组件不依赖父组件状态变化 | `React.memo` | 高 |
+| 传递回调给子组件 | `useCallback` | 中 |
+| 昂贵的派生计算 | `useMemo` | 中 |
+| 大列表（>100 项） | 虚拟列表 | 高 |
+| 图片加载 | `loading="lazy"` + `srcset` | 中 |
+| 代码体积 | 动态 `import()` + `Suspense` | 高 |
+
+## 性能测量
+
+使用 React DevTools Profiler 定位问题：
+
+```typescript
+// 标记组件以便在 Profiler 中识别
+const MyComponent = memo(function MyComponent() {
+  return <div>...</div>;
+});
+MyComponent.displayName = "MyComponent";
+```
+
+> 优化的第一条原则：**先测量，再优化**。不要过早优化。

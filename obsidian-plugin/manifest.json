@@ -1,0 +1,10 @@
+{
+  "id": "yfanspace-sync",
+  "name": "YFanspace Sync",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "将 Obsidian 中的文章和作品集一键推送到 yfanspace 网站，支持自动上传图片。",
+  "author": "yeyixiang",
+  "authorUrl": "https://github.com/yeyixiang2007",
+  "isDesktopOnly": false
+}
