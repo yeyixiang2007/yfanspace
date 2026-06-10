@@ -1,51 +1,72 @@
 #!/bin/bash
 # ============================================================
-# yfanspace 一键部署脚本
-# 在服务器上运行: bash scripts/deploy.sh
+# yfanspace 一键部署脚本（国内服务器版）
+# 在服务器上运行: bash deploy.sh
 # ============================================================
 
 set -e
 
-# ── 配置（按需修改）──
+# ── 配置 ──
 REPO_URL="https://github.com/yeyixiang2007/yfanspace.git"
 DEPLOY_DIR="/opt/yfanspace"
-DOMAIN="120.48.130.193"  # 改成你的域名，如 yfanspace.com
+DOMAIN="120.48.130.193"
 
 # ── 颜色 ──
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m'
-
+RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; NC='\033[0m'
 info()  { echo -e "${GREEN}[INFO]${NC} $1"; }
 warn()  { echo -e "${YELLOW}[WARN]${NC} $1"; }
 error() { echo -e "${RED}[ERROR]${NC} $1"; exit 1; }
 
 # ============================================================
-# 1. 安装 Docker
+# 1. 安装 Docker（国内镜像）
 # ============================================================
 install_docker() {
     if command -v docker &> /dev/null; then
         info "Docker 已安装: $(docker --version)"
     else
-        info "安装 Docker..."
-        curl -fsSL https://get.docker.com | sh
+        info "安装 Docker（使用阿里云镜像）..."
+
+        # 安装依赖
+        apt-get update -qq
+        apt-get install -y -qq ca-certificates curl gnupg lsb-release
+
+        # 添加 Docker GPG key（阿里云镜像）
+        install -m 0755 -d /etc/apt/keyrings
+        curl -fsSL https://mirrors.aliyun.com/docker-ce/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+        chmod a+r /etc/apt/keyrings/docker.gpg
+
+        # 添加 Docker 源（阿里云镜像）
+        echo \
+          "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://mirrors.aliyun.com/docker-ce/linux/ubuntu \
+          $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+          tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+        apt-get update -qq
+        apt-get install -y -qq docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+        # 配置 Docker 镜像加速
+        mkdir -p /etc/docker
+        cat > /etc/docker/daemon.json <<'EOF'
+{
+  "registry-mirrors": [
+    "https://mirror.ccs.tencentyun.com",
+    "https://registry.docker-cn.com",
+    "https://docker.mirrors.ustc.edu.cn"
+  ]
+}
+EOF
+
+        systemctl daemon-reload
         systemctl enable docker
         systemctl start docker
         info "Docker 安装完成"
     fi
 
-    if docker compose version &> /dev/null; then
-        info "Docker Compose 已安装"
-    else
-        info "安装 Docker Compose 插件..."
-        mkdir -p ~/.docker/cli-plugins/
-        COMPOSE_VERSION=$(curl -s https://api.github.com/repos/docker/compose/releases/latest | grep tag_name | cut -d '"' -f 4)
-        curl -SL "https://github.com/docker/compose/releases/download/${COMPOSE_VERSION}/docker-compose-linux-$(uname -m)" \
-            -o ~/.docker/cli-plugins/docker-compose
-        chmod +x ~/.docker/cli-plugins/docker-compose
-        info "Docker Compose 安装完成"
+    # 确认 docker compose 可用
+    if ! docker compose version &> /dev/null; then
+        error "Docker Compose 不可用，请手动安装"
     fi
+    info "Docker Compose: $(docker compose version --short)"
 }
 
 # ============================================================
@@ -58,8 +79,13 @@ clone_or_update() {
         git pull origin master
     else
         info "克隆仓库..."
-        rm -rf "$DEPLOY_DIR"
-        git clone "$REPO_URL" "$DEPLOY_DIR"
+        # 设置 git 克隆超时
+        git clone --depth 1 "$REPO_URL" "$DEPLOY_DIR" || {
+            warn "GitHub 克隆失败，尝试使用 ghproxy 代理..."
+            git clone --depth 1 "https://ghproxy.com/${REPO_URL}" "$DEPLOY_DIR" || {
+                error "克隆失败，请检查网络或手动上传代码"
+            }
+        }
         cd "$DEPLOY_DIR"
     fi
 }
@@ -77,7 +103,6 @@ setup_env() {
         info "生成环境变量..."
         ADMIN_PASSWORD=$(openssl rand -base64 16)
         SYNC_API_KEY=$(openssl rand -hex 24)
-
         cat > .env <<EOF
 ADMIN_PASSWORD=${ADMIN_PASSWORD}
 SYNC_API_KEY=${SYNC_API_KEY}
@@ -94,15 +119,13 @@ EOF
 }
 
 # ============================================================
-# 4. 配置 Nginx
+# 4. 配置 Nginx + Docker Compose
 # ============================================================
 setup_nginx() {
     cd "$DEPLOY_DIR"
 
-    if [[ "$DOMAIN" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-        # IP 地址 — HTTP only
-        info "IP 模式: HTTP only"
-        cat > nginx/default.conf <<'NGINX'
+    # IP 模式: HTTP only
+    cat > nginx/default.conf <<'NGINX'
 server {
     listen 80;
     server_name _;
@@ -131,7 +154,7 @@ server {
 }
 NGINX
 
-        cat > docker-compose.yml <<'COMPOSE'
+    cat > docker-compose.yml <<'COMPOSE'
 services:
   app:
     build: .
@@ -152,61 +175,42 @@ services:
     depends_on:
       - app
 COMPOSE
-    else
-        # 域名 — HTTPS
-        info "域名模式: HTTPS"
-        cat > nginx/default.conf <<NGINX
-server {
-    listen 80;
-    server_name ${DOMAIN} www.${DOMAIN};
-    location /.well-known/acme-challenge/ { root /var/www/certbot; }
-    location / { return 301 https://\$host\$request_uri; }
 }
-server {
-    listen 443 ssl;
-    server_name ${DOMAIN} www.${DOMAIN};
-    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
-    ssl_protocols TLSv1.2 TLSv1.3;
-    gzip on;
-    gzip_types text/plain text/css application/json application/javascript text/xml application/xml text/javascript image/svg+xml;
-    add_header X-Frame-Options "SAMEORIGIN" always;
-    add_header X-Content-Type-Options "nosniff" always;
-    location /_next/static/ {
-        proxy_pass http://app:3000;
-        add_header Cache-Control "public, max-age=31536000, immutable" always;
-    }
-    location / {
-        proxy_pass http://app:3000;
-        proxy_set_header Host \$host;
-        proxy_set_header X-Real-IP \$remote_addr;
-        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto \$scheme;
-    }
-}
-NGINX
+
+# ============================================================
+# 5. 配置 Docker 镜像加速（构建时也需要）
+# ============================================================
+setup_build_mirrors() {
+    cd "$DEPLOY_DIR"
+
+    # 在 Dockerfile 中使用国内镜像源加速 npm install
+    # 检查是否已经配置过
+    if ! grep -q "registry.npmmirror.com" Dockerfile; then
+        info "配置 npm 国内镜像加速..."
+        # 在 Dockerfile 的 pnpm install 之前添加 npm 镜像配置
+        sed -i '/RUN corepack enable/a RUN npm config set registry https://registry.npmmirror.com' Dockerfile
     fi
 }
 
 # ============================================================
-# 5. 构建并启动
+# 6. 构建并启动
 # ============================================================
 build_and_start() {
     cd "$DEPLOY_DIR"
-    info "构建 Docker 镜像（首次约 3-5 分钟）..."
+    info "构建 Docker 镜像（首次约 5-10 分钟）..."
     docker compose build
 
     info "启动服务..."
     docker compose up -d
 
     info "等待服务就绪..."
-    sleep 5
+    sleep 8
 
     if docker compose ps | grep -q "Up"; then
         info "服务启动成功！"
     else
         warn "服务可能未正常启动，查看日志:"
-        docker compose logs --tail=20
+        docker compose logs --tail=30
     fi
 }
 
@@ -216,7 +220,7 @@ build_and_start() {
 main() {
     echo ""
     echo "=========================================="
-    echo "  yfanspace 部署脚本"
+    echo "  yfanspace 部署脚本（国内服务器版）"
     echo "=========================================="
     echo ""
 
@@ -224,17 +228,14 @@ main() {
     clone_or_update
     setup_env
     setup_nginx
+    setup_build_mirrors
     build_and_start
 
     echo ""
     echo "=========================================="
     echo "  部署完成！"
     echo ""
-    if [[ "$DOMAIN" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-        echo "  访问: http://${DOMAIN}"
-    else
-        echo "  访问: https://${DOMAIN}"
-    fi
+    echo "  访问: http://${DOMAIN}"
     echo "  后台: http://${DOMAIN}/admin"
     echo ""
     echo "  常用命令:"
